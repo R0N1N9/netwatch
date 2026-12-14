@@ -131,6 +131,7 @@ devices.
 | **LEDGER · hash chain** | Every alert, every operator action and any note you add is appended to a file where each entry carries the hash of the one before. VERIFY re-reads the file and checks every link. | ✅ | Live run: entries written to `ledger.jsonl`, reloaded after a restart, then the file was edited by hand and VERIFY reported the break at the right entry | Tamper-*evident*, not tamper-proof: someone able to rewrite the whole file can rebuild the chain. Copy the head hash somewhere else if that matters. In demo mode it is memory only. |
 | **LEDGER · incident report** | Writes a plain report for the last hour, day or everything: counts, the most involved sources, a timeline and the integrity result. | 🧪 | Sample alerts in a browser; unit test | A fixed template with no model behind it; it can only restate the chain. Not linked to the time scrubber. |
 | **Console · cross-site request guard** | Every state-changing request must come from the console's own page; a request another website makes your browser send is refused. | ✅ | Handler test with same-origin, cross-site and origin-less requests | Requests with no `Origin` header (curl, the sensor nodes) are allowed, as before. There is still no login: anyone who can reach the port can use the console. |
+| **Console · DNS-rebinding guard** | The console answers only when the browser addressed it by an IP address or `localhost`. A website that points its own name at 127.0.0.1 can no longer read the console as "same origin". | 🧪 | Handler test with loopback, LAN-IP, `localhost` and foreign-name Host headers | Opening the console by a DNS name (for example `mybox.local:7979`) is refused; use its IP. Still no login. |
 
 ---
 
@@ -237,6 +238,7 @@ Candidates, roughly grouped. Move a line into a table above when it lands.
 | 2026-11-19 | BRAINDANCE deck; BD tab on the phone (clip playback, SHARE MY VIEW); clips keep their floor plan; FIND's pointer is a notched arrowhead in the middle of the dial |
 | 2026-11-19 | Command bar and VOICE on every deck; the console opens in a window of its own; `update.sh` and the UPDATE card |
 | 2026-11-19 | People in every braindance view: movement figure, seated figure for stillness, head count; phone views remember where movement was; live room refreshes every second |
+| 2026-12-14 | Code review: DNS-rebinding guard on the console; data race in the FORGE view fixed (found with `go test -race`) |
 
 ---
 

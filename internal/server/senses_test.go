@@ -150,9 +150,23 @@ func TestConsoleServesItsIcon(t *testing.T) {
 	s := demoServer(t)
 	for path, ctype := range map[string]string{"/favicon.svg": "image/svg+xml", "/favicon.png": "image/png", "/apple-touch-icon.png": "image/png"} {
 		w := httptest.NewRecorder()
-		s.Handler().ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+		s.Handler().ServeHTTP(w, httptest.NewRequest(http.MethodGet, "http://127.0.0.1:7979"+path, nil))
 		if w.Code != 200 || !strings.HasPrefix(w.Header().Get("Content-Type"), ctype) || w.Body.Len() < 500 {
 			t.Errorf("%s: %d %q %d bytes", path, w.Code, w.Header().Get("Content-Type"), w.Body.Len())
+		}
+	}
+}
+
+func TestConsoleRefusesRebindingHosts(t *testing.T) {
+	s := demoServer(t)
+	for host, want := range map[string]int{"127.0.0.1:7979": 200, "localhost:7979": 200, "[::1]:7979": 200,
+		"192.168.1.20:7979": 200, "LOCALHOST.:7979": 200, "attacker.example:7979": 403, "localhost.attacker.example": 403} {
+		w := httptest.NewRecorder()
+		r := httptest.NewRequest(http.MethodGet, "/api/sys", nil)
+		r.Host = host
+		s.Handler().ServeHTTP(w, r)
+		if w.Code != want {
+			t.Errorf("Host %s: %d, want %d", host, w.Code, want)
 		}
 	}
 }

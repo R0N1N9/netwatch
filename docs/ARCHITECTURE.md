@@ -127,7 +127,9 @@ second, into `optic`. A target that is not a host the console has placed is
 dropped, and what was "in view" is computed by the console.
 
 Every `POST` handled by `decode()` is refused with 403 if the browser marks it
-cross-site or its `Origin` is not the console's own address.
+cross-site or its `Origin` is not the console's own address. Before any
+route, `hostGuard` refuses (403) a request whose `Host` is a DNS name other
+than `localhost`, so a rebinding page cannot pass the same-origin check.
 
 ## Background loops
 
