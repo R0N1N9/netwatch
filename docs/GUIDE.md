@@ -117,7 +117,7 @@ not in the NetWatch folder.
 | Flag | Default | Meaning |
 |---|---|---|
 | `--demo` | off | Sample data; no capture, no firewall changes, no decoys opened or planted, no hosts probed, the screen is never locked. |
-| `--addr` | `127.0.0.1:7979` | Where the console listens. |
+| `--addr` | `127.0.0.1:7979` | Where the console listens. Open it by IP address or `localhost`; a DNS name (such as `mybox.local`) is refused, to block DNS rebinding. |
 | `--auto` | `20s` | How often to sweep the network (`0` disables). |
 | `--no-open` | off | Do not open a window or the browser. |
 | `--browser` | off | Open the console as a tab in your default browser instead of a window of its own. |

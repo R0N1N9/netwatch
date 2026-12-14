@@ -126,7 +126,13 @@ func (s *Server) forgeView() map[string]any {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return map[string]any{"demo": s.demo, "boards": boards, "tool": toolName, "searched": forge.Searched(), "toolPath": forge.ToolPath, "build": buildStamp(), "images": imgs, "job": s.fg.job,
+	var job *forgeJob
+	if s.fg.job != nil { // a copy: the flash goroutine keeps writing the job while the view is encoded
+		c := *s.fg.job
+		c.Lines = append([]string(nil), s.fg.job.Lines...)
+		job = &c
+	}
+	return map[string]any{"demo": s.demo, "boards": boards, "tool": toolName, "searched": forge.Searched(), "toolPath": forge.ToolPath, "build": buildStamp(), "images": imgs, "job": job,
 		"ssid": s.fg.ssid, "havePass": s.fg.pass != "", "listening": s.fg.listening, "host": s.info.IP.String(), "defaultListen": sonarDefaultListen}
 }
 

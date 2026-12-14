@@ -17,6 +17,7 @@ import (
 	"net/url"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -211,7 +212,30 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/mobile", s.handleMobile)
 	mux.HandleFunc("/api/mobile/qr.png", s.handleMobileQR)
 	mux.HandleFunc("/api/finder", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, s.finderView(r.RemoteAddr)) })
-	return mux
+	return hostGuard(mux)
+}
+
+// hostGuard refuses requests whose Host header is a DNS name other than localhost.
+// A web page can point its own name at 127.0.0.1 (DNS rebinding) and then read the
+// console as "same origin"; it cannot make the browser send an IP literal or
+// "localhost" as the Host for its own pages, so those are all that is accepted.
+func hostGuard(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !allowedHost(r.Host) {
+			http.Error(w, "NetWatch answers on its address or localhost only", http.StatusForbidden)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func allowedHost(hostport string) bool {
+	h := hostport
+	if host, _, err := net.SplitHostPort(hostport); err == nil {
+		h = host
+	}
+	h = strings.TrimSuffix(strings.Trim(h, "[]"), ".")
+	return h == "" || strings.EqualFold(h, "localhost") || net.ParseIP(h) != nil
 }
 
 // Run starts the background watch loop and the HTTP server.
