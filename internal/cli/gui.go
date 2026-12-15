@@ -13,6 +13,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/r0n1n9/netwatch/internal/banner"
 	"github.com/r0n1n9/netwatch/internal/netif"
 	"github.com/r0n1n9/netwatch/internal/server"
 	"github.com/r0n1n9/netwatch/internal/theme"
@@ -61,13 +62,12 @@ var guiCmd = &cobra.Command{
 			probe.Close()
 		}
 
-		fmt.Println(theme.Banner())
-		fmt.Println()
-		fmt.Printf("  %s %s\n", theme.H.Render("console:"), theme.Good.Render(url))
 		mode := "live watch"
 		if guiDemo {
 			mode = "demo (sample data)"
 		}
+		banner.Show(guiAddr+" \u00b7 "+mode, "guard the wall")
+		fmt.Printf("  %s %s\n", theme.H.Render("console:"), theme.Good.Render(url))
 		fmt.Printf("  %s %s · iface %s · %s\n\n", theme.Label.Render("mode:"), theme.Value.Render(mode), theme.Value.Render(info.Iface.Name), theme.Faint.Render("ctrl-c to stop"))
 
 		fmt.Printf("  %s %s\n", theme.Label.Render("copilot:"), theme.Value.Render(srv.CopilotName()))
