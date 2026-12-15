@@ -5,14 +5,13 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-	"unicode/utf8"
 )
 
 var ansi = regexp.MustCompile(`\x1b\[[0-9;]*m`)
 
 func TestFitsEightyColumns(t *testing.T) {
 	for _, line := range strings.Split(Render([]string{"127.0.0.1:65535 · demo (sample data)"}, false), "\n") {
-		if n := utf8.RuneCountInString(line); n > 80 {
+		if n := width(line); n > 80 {
 			t.Fatalf("%d columns: %q", n, line)
 		}
 	}
@@ -54,4 +53,17 @@ func TestLine(t *testing.T) {
 	if l := Line("x"); strings.Contains(l, "\n") || len(l) > 80 {
 		t.Fatalf("bad line %q", l)
 	}
+}
+
+// width counts the kanji and kana as two columns, as a terminal does.
+func width(s string) int {
+	n := 0
+	for _, r := range s {
+		if (r >= 0x3000 && r <= 0x9fff) || (r >= 0xff00 && r <= 0xffef) {
+			n += 2
+		} else {
+			n++
+		}
+	}
+	return n
 }

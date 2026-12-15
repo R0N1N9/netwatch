@@ -18,6 +18,8 @@ import (
 
 const (
 	Name    = "NetWatch"
+	Kanji   = "網番"
+	Reading = "あみばん"
 	Tagline = "network and spatial sensing"
 )
 
@@ -25,37 +27,62 @@ var inks = map[byte]string{
 	'a': "#ff5449",
 	'b': "#5ef6ff",
 	'c': "#1dffa1",
+	'k': "#ff766d",
 }
 
 var logo = []string{
-	"    aaaaaaaaaaaaaaaaaaaa    ",
-	"  aaaaaaaaaaaaaaaaaaaaaaaa  ",
-	" aa                      aa ",
-	" a                        a ",
-	"aa                        aa",
-	"aa     cbbbbbccbbbbbc     aa",
-	"aa    bbc   cbbc   cbb    aa",
-	"aa   bb      cc      bb   aa",
-	"aa  cb       cc       bc  aa",
-	"aa  bb       cc       bb  aa",
-	"aa  bb  c    cc    c  bb  aa",
-	"aa bb   cbb  cc  bbc   bb aa",
-	"aacb      cbccccbc      bcaa",
-	"aabb       cccccc       bbaa",
-	"aabb       cccccc       bbaa",
-	"aacb        cccc        bcaa",
-	"aa bb        cc        bb aa",
-	"aa  bbc      cc      cbb  aa",
-	"aa   bb      cc      bb   aa",
-	"aa    bb     bb     bb    aa",
-	"aa     bbbcbbbbbbcbbb     aa",
-	"aa       ccc    ccc       aa",
-	"aa                        aa",
-	"aa                        aa",
-	" a                        a ",
-	" aa                      aa ",
-	"  aaaaaaaaaaaaaaaaaaaaaaaa  ",
-	"    aaaaaaaaaaaaaaaaaaaa    ",
+	"   aaaaaaaaaaaaaaaaaa   ",
+	"  aa                aa  ",
+	" a                    a ",
+	"aa                    aa",
+	"a      cbbc  cbbc      a",
+	"a    bbc  cbbc  cbb    a",
+	"a   bb     cc     bb   a",
+	"a   b      cc      b   a",
+	"a  cb      cc      bc  a",
+	"a  bb  bb  cc  bb  bb  a",
+	"a bb     bccccb     bb a",
+	"a bc     cccccc     cb a",
+	"a bc      cccc      cb a",
+	"a bb      cccc      bb a",
+	"a  bc      cc      cb  a",
+	"a   bb     cc     bb   a",
+	"a    bc    cc    cb    a",
+	"a     bbccbbbbccbb     a",
+	"a       cc    cc       a",
+	"a                      a",
+	"aa                    aa",
+	" a                    a ",
+	"  aa                aa  ",
+	"   aaaaaaaaaaaaaaaaaa   ",
+}
+
+// kanjiArt is the Japanese name drawn from Noto Sans JP at 24 px.
+var kanjiArt = []string{
+	"    kkk   kkkkkkkkkkkk                kkkkkkkk    ",
+	"    kk    kkkkkkkkkkkk       kkkkkkkkkkkkkkkk     ",
+	"    kk kk kk        kk        kkkkkkkkk    kk     ",
+	"  kkk  kk kk k   kk kk         kkk   kk   kkk     ",
+	"  kkk kk  kk kk  kk kk          kk   kk   kk      ",
+	"  kkkkkk  kk kk  k  kk          kkk  kk  kkk      ",
+	"   kkkk   kk kkkkkk kk      kkkkkkkkkkkkkkkkkkkk  ",
+	"    kk kk kk kkkkkk kk      kkkkkkkkkkkkkkkkkkkk  ",
+	"   kk  kk kk   kk   kk           kkkkkk kkk       ",
+	"  kkkkkkkkkk   kk   kk          kkk  kk  kkkk     ",
+	" kkkkkkkkkkk kkkkkk kk        kkkk   kk   kkkkk   ",
+	"     kk kkkkkkkkkkk kk      kkkkk    kk    kkkkk  ",
+	"     kk k kk kk     kk      kk kkkkkkkkkkkkkkkkk  ",
+	"  kk kkkk kk kk     kk         kk    kk    kkk    ",
+	"  kk kk kkkk kk     kk         kk    kk    kkk    ",
+	"  kk kk kkkk kkkkkk kk         kkkkkkkkkkkkkkk    ",
+	"  kk kk kkkk  kkkkk kk         kk    kk    kkk    ",
+	" kk  kk   kk        kk         kk    kk    kkk    ",
+	"     kk   kk       kkk         kkkkkkkkkkkkkkk    ",
+	"     kk   kk      kkkk         kkkkkkkkkkkkkkk    ",
+	"          k                    kk                 ",
+	"                                                  ",
+	"                                                  ",
+	"                                                  ",
 }
 
 var wordmark = []string{
@@ -92,8 +119,8 @@ func sgr(c [3]int, background bool) string {
 	return fmt.Sprintf("\x1b[%d;2;%d;%d;%dm", n, c[0], c[1], c[2])
 }
 
-func logoRows(colour bool) []string {
-	rows := append([]string(nil), logo...)
+func pixelRows(grid []string, colour bool) []string {
+	rows := append([]string(nil), grid...)
 	if len(rows)%2 == 1 {
 		rows = append(rows, strings.Repeat(" ", len(rows[0])))
 	}
@@ -142,7 +169,34 @@ func Render(info []string, colour bool) string {
 	if colour {
 		dim, reset = "\x1b[2m", "\x1b[0m"
 	}
-	var text []string
+	tidy := func(s string) string {
+		s = trailing.ReplaceAllString(s, "")
+		if strings.Contains(s, "\x1b") {
+			s += "\x1b[0m"
+		}
+		return s
+	}
+	art, big := pixelRows(logo, colour), pixelRows(kanjiArt, colour)
+	top := len(art)
+	if len(big) > top {
+		top = len(big)
+	}
+	blank := strings.Repeat(" ", len(logo[0]))
+	lines := []string{""}
+	for y := 0; y < top; y++ {
+		left, right := blank, ""
+		if y < len(art) {
+			left = art[y]
+		}
+		if y < len(big) {
+			right = big[y]
+		}
+		lines = append(lines, tidy("  "+left+"   "+right))
+	}
+	for len(lines) > 1 && lines[len(lines)-1] == "" {
+		lines = lines[:len(lines)-1]
+	}
+	lines = append(lines, "")
 	for i, row := range wordmark {
 		t := 0.0
 		if len(wordmark) > 1 {
@@ -152,44 +206,23 @@ func Render(info []string, colour bool) string {
 		if colour {
 			style = sgr(mix(bright, accent, t), false)
 		}
-		text = append(text, style+row+reset)
+		lines = append(lines, tidy("  "+style+row+reset))
 	}
-	text = append(text, "")
-	title := strings.ToUpper(Name)
+	lines = append(lines, "")
+	title := strings.ToUpper(Name) + reset
 	if colour {
-		title = "\x1b[1m" + sgr(accent, false) + title
+		title = "\x1b[1m" + sgr(accent, false) + title + "  " + sgr(bright, false) + Kanji + reset
+	} else {
+		title += "  " + Kanji
 	}
-	text = append(text, title+reset+dim+"  "+Tagline+reset)
+	title += " " + dim + Reading + reset
+	lines = append(lines, tidy("  "+title+dim+"  \u00b7  "+Tagline+reset))
 	for _, extra := range info {
 		if extra != "" {
-			text = append(text, dim+extra+reset)
+			lines = append(lines, tidy("  "+dim+extra+reset))
 		}
 	}
-	art := logoRows(colour)
-	if pad := (len(art) - len(text)) / 2; pad > 0 {
-		text = append(make([]string, pad), text...)
-	}
-	height := len(art)
-	if len(text) > height {
-		height = len(text)
-	}
-	blank := strings.Repeat(" ", len(logo[0]))
-	var lines []string
-	for y := 0; y < height; y++ {
-		left, right := blank, ""
-		if y < len(art) {
-			left = art[y]
-		}
-		if y < len(text) {
-			right = text[y]
-		}
-		line := trailing.ReplaceAllString("  "+left+"   "+right, "")
-		if strings.Contains(line, "\x1b") {
-			line += "\x1b[0m"
-		}
-		lines = append(lines, line)
-	}
-	return "\n" + strings.Join(lines, "\n") + "\n"
+	return strings.Join(lines, "\n") + "\n\n"
 }
 
 // Line is a compact one-line form for logs that want a marker.

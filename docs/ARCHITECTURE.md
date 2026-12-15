@@ -22,7 +22,7 @@ step.
 | `cli` | Command tree: `gui`, `watch`, `sweep`, `sonar-sim`. `gui` also opens the console: a Chromium-family browser's application window with its own profile if one is installed, otherwise the default browser. |
 | `server` | HTTP server, SSE stream, every API endpoint, background loops, demo data. `server.go` holds the core; `room.go` holds the room, tripwires, sleep log, USB, surface and drill wiring; `modules.go` feeds and exposes the eight module decks; `senses.go` holds rehearsal, recap, operator watch, acknowledgement and scanner data; `reflex.go` holds scenes, gestures, the light, talking decoys and room clips; `companion.go` is the phone listener; `dance.go` serves clips ready to draw and takes and replays phone views; `forge.go` flashes boards and starts the node listener at run time; `about.go` tells the UPDATE card where this copy lives. |
 | `webui` | The embedded console (`assets/`: `index.html`, `app.css`, `skin2077.css`, `app.js`, `senses.js`, `reflex.js`, `optic.js`, `forge.js`, `layout.js`, `xray.js`, `dance.js`, `companion.html`, `companion.css`, vendored three.js and fonts). |
-| `banner` | The startup banner `gui` prints: the favicon traced as half-block terminal art beside the wordmark, to stderr only when it is a terminal. `theme.Banner()` is still the `--help` wordmark. |
+| `banner` | The startup banner `gui` prints: the favicon traced as half-block terminal art with the Japanese name 網番 drawn large beside it, then the wordmark, to stderr only when it is a terminal. `theme.Banner()` is still the `--help` wordmark. |
 | `model` | Shared types: `Device`, `Alert`, `Severity`. |
 | `netif` | Finds the interface, subnet and gateway. |
 | `capture` | AF_PACKET raw socket in pure Go; a stub on other systems. |
