@@ -134,6 +134,7 @@ not in the NetWatch folder.
 | `NETWATCH_LLM_MODEL` | Model name (default: the first one installed). |
 | `NETWATCH_BROWSER` | The browser to use for the console's own window, e.g. `chromium`, if you do not want the first one NetWatch finds. |
 | `NETWATCH_ESPTOOL` | Full path to `esptool`, if NetWatch cannot find it by itself when flashing a board. |
+| `NETWATCH_NO_BANNER` | `1` skips the logo banner `netwatch gui` prints at startup (`RONINSEC_NO_BANNER=1` does the same for every RoninSec tool). The banner only appears when stderr is a terminal, never in a log or pipe; `NO_COLOR=1` prints it without colour. |
 
 ---
 
